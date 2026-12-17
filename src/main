@@ -1,0 +1,39 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include "include/config.h"
+#include "include/monte_carlo.h"
+#include "include/tax_loss_harvesting.h"
+#include "include/reporting.h"
+
+int main(int argc, char *argv[]) {
+    if (argc < 2) {
+        fprintf(stderr, "Usage: %s <config_file_path>
+", argv[0]);
+        return EXIT_FAILURE;
+    }
+
+    Config config;
+    if (load_config(argv[1], &config) != 0) {
+        fprintf(stderr, "Failed to load configuration file.
+");
+        return EXIT_FAILURE;
+    }
+
+    MonteCarloResult result;
+    if (run_monte_carlo(&config, &result) != 0) {
+        fprintf(stderr, "Monte Carlo simulation failed.
+");
+        return EXIT_FAILURE;
+    }
+
+    TaxLossHarvestingResult tax_loss_harvesting_result;
+    if (apply_tax_loss_harvesting(&config, &result, &tax_loss_harvesting_result) != 0) {
+        fprintf(stderr, "Tax loss harvesting failed.
+");
+        return EXIT_FAILURE;
+    }
+
+    generate_report(&config, &result, &tax_loss_harvesting_result);
+
+    return EXIT_SUCCESS;
+}
